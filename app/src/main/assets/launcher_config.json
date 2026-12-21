@@ -1,0 +1,33 @@
+{
+  "game_title": "The Simpsons: Hit & Run",
+  "package_id": "com.port.simpsonshitandrun",
+  "serial_id": "SLUS-20624",
+  "region": "NTSC-U",
+  "launcher_mode": "EMBEDDED_PLAY",
+  "default_emulator_pkg": "com.virtualapplications.play",
+  "watermark_text": "Ported by ∅neShøt port",
+  "primary_color": "#FED41D",
+  "secondary_color": "#1E293B",
+  "accent_color": "#38BDF8",
+  "bg_color": "#0F172A",
+  "text_color": "#F8FAFC",
+  "splash_tagline": "The Simpsons: Hit & Run",
+  "readme_summary": "The Simpsons: Hit & Run adalah game yang menggabungkan humor dan aksi di Springfield. Nikmati perjalanan yang menyenangkan di dunia yang penuh kehidupan.",
+  "compat_notes": [
+    "Perlu koneksi internet untuk pembaruan game.",
+    "Jangan biarkan game berjalan terlalu lama untuk menghindari overheat.",
+    "Pastikan sistem memiliki spasi penyimpanan yang cukup."
+  ],
+  "recommended_settings": {
+    "renderer": "GLES3",
+    "upscale": "1x",
+    "ee_cycle_rate": "100%",
+    "aspect_ratio": "4:3"
+  },
+  "ds2_layout": {
+    "opacity": 0.72,
+    "stick_deadzone": 0.2,
+    "scale": 1.0,
+    "button_style": "comic_springfield"
+  }
+}
