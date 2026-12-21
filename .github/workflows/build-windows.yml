@@ -1,0 +1,59 @@
+name: Build Simpsons Hit and Run Windows x64
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller & Pillow
+        run: python -m pip install --upgrade pip pyinstaller pillow
+
+      - name: Build Play! PS2 Runtime (Windows x64 Release)
+        shell: pwsh
+        run: |
+          git clone --depth 1 --recursive https://github.com/jpd002/Play-.git $env:RUNNER_TEMP/Play-
+          cmake -S $env:RUNNER_TEMP/Play- -B$env:RUNNER_TEMP/play-win-build -G "Visual Studio 17 2022" -A x64 `
+            -DBUILD_PLAY=ON `
+            -DBUILD_TESTS=OFF `
+            -DBUILD_LIBRETRO_CORE=OFF
+          cmake --build $env:RUNNER_TEMP/play-win-build --config Release --parallel
+
+          New-Item -ItemType Directory -Force -Path dist_win/runtime | Out-Null
+          $playExe = Get-ChildItem -Path $env:RUNNER_TEMP/play-win-build -Recurse -Filter "Play.exe" | Select-Object -First 1
+          if (-not $playExe) {
+            throw "Play.exe tidak ditemukan di hasil kompilasi!"
+          }
+          Write-Host "Menyalin runtime dari: $($playExe.DirectoryName)"
+          Copy-Item -Path "$($playExe.DirectoryName)\*" -Destination "dist_win/runtime/" -Recurse -Force
+
+      - name: Build SimpsonsHitAndRun.exe Launcher
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --onefile --windowed `
+            --name "SimpsonsHitAndRun" `
+            --distpath "dist_win" `
+            windows/launcher.py
+          Copy-Item "app/src/main/assets/launcher_config.json" "dist_win/launcher_config.json" -Force
+          Copy-Item "app/src/main/res/drawable-nodpi/splash_bg.png" "dist_win/splash_bg.png" -Force
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: simpsons-hit-and-run-windows-x64
+          path: dist_win/**
+          retention-days: 14
