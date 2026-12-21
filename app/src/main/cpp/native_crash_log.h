@@ -4,23 +4,20 @@
 #include <signal.h>
 #include <string.h>
 #include <stdio.h>
-#include <dlfcn.h>
-#include <unwind.h>
-#include <dlfcn.h>
-#include <sys/stat.h>
 
 static char g_crash_log_path[512] = "/sdcard/Android/data/com.port.simpsonshitandrun/files/native_crash.txt";
 
-static void nc_write_raw(const char* msg) {
+static inline void nc_write_raw(const char* msg) {
     if (!msg) return;
     int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
     if (fd >= 0) {
-        write(fd, msg, strlen(msg));
+        ssize_t unused = write(fd, msg, strlen(msg));
+        (void)unused;
         close(fd);
     }
 }
 
-static void nc_log(const char* msg) {
+static inline void nc_log(const char* msg) {
     nc_write_raw(msg);
     nc_write_raw("\n");
 }
@@ -40,7 +37,8 @@ static void nc_signal_handler(int sig, siginfo_t* info, void* ctx) {
     if (n > 0) {
         int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
         if (fd >= 0) {
-            write(fd, buf, (size_t)n);
+            ssize_t unused = write(fd, buf, (size_t)n);
+            (void)unused;
             close(fd);
         }
     }
@@ -54,7 +52,8 @@ static inline void nc_init(const char* ext_dir) {
     int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd >= 0) {
         const char* hdr = "=== PS2 NATIVE START ===\n";
-        write(fd, hdr, strlen(hdr));
+        ssize_t unused = write(fd, hdr, strlen(hdr));
+        (void)unused;
         close(fd);
     }
     struct sigaction sa;
