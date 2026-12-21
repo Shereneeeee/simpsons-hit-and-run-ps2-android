@@ -1,3 +1,4 @@
+#include "native_crash_log.h"
 #include <android/log.h>
 #include <android/native_activity.h>
 #include <android_native_app_glue.h>
@@ -398,6 +399,7 @@ static void init_gl_resources(AppState* s) {
 static bool init_egl(AppState* s) {
     if (!s->app || !s->app->window) return false;
     s->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+    nc_log("[STEP] before eglInitialize");
     eglInitialize(s->display, nullptr, nullptr);
     const EGLint attribs[] = {
         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
@@ -408,6 +410,7 @@ static bool init_egl(AppState* s) {
     eglChooseConfig(s->display, attribs, &cfg, 1, &numCfg);
     s->surface = eglCreateWindowSurface(s->display, cfg, s->app->window, nullptr);
     const EGLint ctxAttr[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
+    nc_log("[STEP] before eglCreateContext");
     s->context = eglCreateContext(s->display, cfg, EGL_NO_CONTEXT, ctxAttr);
     eglMakeCurrent(s->display, s->surface, s->surface, s->context);
     eglQuerySurface(s->display, s->surface, EGL_WIDTH, &s->width);
@@ -605,6 +608,7 @@ static void draw_ds2_springfield(AppState* s) {
 
 static bool load_libretro_core(AppState* s) {
     if (s->core_loaded) return true;
+    nc_log("[STEP] before dlopen");
     s->core_handle = dlopen("libretro.so", RTLD_LAZY);
     if (!s->core_handle) {
         s->is_error = true;
@@ -834,6 +838,9 @@ static void on_cmd(android_app* app, int32_t cmd) {
 }
 
 void android_main(android_app* app) {
+    nc_init((app && app->activity) ? app->activity->externalDataPath : nullptr);
+    nc_log("[STEP] android_main entered");
+
     AppState state;
     state.app = app;
     g_state = &state;
