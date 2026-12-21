@@ -26,15 +26,22 @@ jobs:
       - name: Build Play! PS2 Runtime (Windows x64 Release)
         shell: pwsh
         run: |
-          git clone --depth 1 --recursive https://github.com/jpd002/Play-.git $env:RUNNER_TEMP/Play-
-          cmake -S $env:RUNNER_TEMP/Play- -B$env:RUNNER_TEMP/play-win-build -G "Visual Studio 17 2022" -A x64 `
+          $ErrorActionPreference = "Stop"
+          $srcDir = Join-Path $env:RUNNER_TEMP "Play-"
+          $buildDir = Join-Path $env:RUNNER_TEMP "play-win-build"
+
+          git clone --depth 1 --recursive https://github.com/jpd002/Play-.git "$srcDir"
+          cmake -S "$srcDir" -B "$buildDir" -G "Visual Studio 17 2022" -A x64 `
             -DBUILD_PLAY=ON `
             -DBUILD_TESTS=OFF `
             -DBUILD_LIBRETRO_CORE=OFF
-          cmake --build $env:RUNNER_TEMP/play-win-build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure gagal (exit $LASTEXITCODE)" }
 
-          New-Item -ItemType Directory -Force -Path dist_win/runtime | Out-Null
-          $playExe = Get-ChildItem -Path $env:RUNNER_TEMP/play-win-build -Recurse -Filter "Play.exe" | Select-Object -First 1
+          cmake --build "$buildDir" --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { throw "CMake build gagal (exit $LASTEXITCODE)" }
+
+          New-Item -ItemType Directory -Force -Path "dist_win/runtime" | Out-Null
+          $playExe = Get-ChildItem -Path "$buildDir" -Recurse -Filter "Play.exe" | Select-Object -First 1
           if (-not $playExe) {
             throw "Play.exe tidak ditemukan di hasil kompilasi!"
           }
@@ -44,6 +51,7 @@ jobs:
       - name: Build SimpsonsHitAndRun.exe Launcher
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           pyinstaller --noconfirm --onefile --windowed `
             --name "SimpsonsHitAndRun" `
             --distpath "dist_win" `
