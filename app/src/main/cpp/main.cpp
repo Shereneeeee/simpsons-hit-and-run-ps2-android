@@ -851,11 +851,13 @@ void android_main(android_app* app) {
     ensure_dir_safe(state.sys_dir);
     ensure_dir_safe(state.save_dir);
     ensure_dir_safe(internal + "/logs");
-    snprintf(g_crash_log_path, sizeof(g_crash_log_path), "%s/logs/native_crash.txt", internal.c_str());
+    snprintf(g_crash_log_path, sizeof(g_crash_log_path), "%s", g_nc_log_path);
 
-    signal(SIGSEGV, crash_signal_handler);
-    signal(SIGABRT, crash_signal_handler);
+    // signal(SIGSEGV, crash_signal_handler); (keep nc_signal_handler)
+    // signal(SIGABRT, crash_signal_handler); (keep nc_signal_handler)
 
+    nc_log("[STEP] entering main loop");
+    static bool s_logged_run = false;
     while (true) {
         int events = 0;
         android_poll_source* src = nullptr;
@@ -870,6 +872,7 @@ void android_main(android_app* app) {
 
         if (state.gl_ready && !state.paused) {
             if (state.game_loaded && state.fn_run) {
+                if (!s_logged_run) { s_logged_run = true; nc_log("[STEP] calling state.fn_run()"); }
                 state.fn_run();
             }
             glViewport(0, 0, state.width, state.height);
