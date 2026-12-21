@@ -5,11 +5,11 @@
 #include <string.h>
 #include <stdio.h>
 
-static char g_crash_log_path[512] = "/sdcard/Android/data/com.port.simpsonshitandrun/files/native_crash.txt";
+static char g_nc_log_path[512] = "/sdcard/Android/data/com.port.simpsonshitandrun/files/native_crash.txt";
 
 static inline void nc_write_raw(const char* msg) {
     if (!msg) return;
-    int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
+    int fd = open(g_nc_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
     if (fd >= 0) {
         ssize_t unused = write(fd, msg, strlen(msg));
         (void)unused;
@@ -35,7 +35,7 @@ static void nc_signal_handler(int sig, siginfo_t* info, void* ctx) {
                      "\n=== NATIVE CRASH ===\nsignal=%s (%d) code=%d fault_addr=%p\n",
                      name, sig, info ? info->si_code : -1, info ? info->si_addr : nullptr);
     if (n > 0) {
-        int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
+        int fd = open(g_nc_log_path, O_WRONLY | O_CREAT | O_APPEND, 0666);
         if (fd >= 0) {
             ssize_t unused = write(fd, buf, (size_t)n);
             (void)unused;
@@ -47,9 +47,9 @@ static void nc_signal_handler(int sig, siginfo_t* info, void* ctx) {
 
 static inline void nc_init(const char* ext_dir) {
     if (ext_dir && ext_dir[0] != '\0') {
-        snprintf(g_crash_log_path, sizeof(g_crash_log_path), "%s/native_crash.txt", ext_dir);
+        snprintf(g_nc_log_path, sizeof(g_nc_log_path), "%s/native_crash.txt", ext_dir);
     }
-    int fd = open(g_crash_log_path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    int fd = open(g_nc_log_path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd >= 0) {
         const char* hdr = "=== PS2 NATIVE START ===\n";
         ssize_t unused = write(fd, hdr, strlen(hdr));
